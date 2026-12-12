@@ -30,7 +30,7 @@ RUN set -eu \
 # rsync 3.5.0-r0. Replace both with fixed releases without a RUN in the
 # final stage: files and package records land via COPY --from=builder /out/ /.
 # Keep the base pin in step with the final stage below.
-COPY --from=docker.io/crowdsecurity/crowdsec:v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4 /lib/apk/db/installed /base-installed
+COPY --from=docker.io/crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42 /lib/apk/db/installed /base-installed
 
 RUN set -eu \
     && case "$TARGETARCH" in \
@@ -52,7 +52,7 @@ RUN set -eu \
     && install -m 0755 /rsync-root/usr/bin/rsync /out/usr/bin/rsync \
     && cp -a /rsync-root/usr/lib/libidn2.so.* /rsync-root/usr/lib/libunistring.so.* /out/usr/lib/
 
-FROM docker.io/crowdsecurity/crowdsec:v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4 AS final
+FROM docker.io/crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42 AS final
 
 COPY --from=builder /out/ /
 COPY licenses/ /usr/share/licenses/dockerfiles/
