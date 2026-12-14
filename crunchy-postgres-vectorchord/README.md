@@ -17,7 +17,7 @@ VectorChord 1.1.1 offers AGPLv3 or Elastic License v2. The repository license
 covers this repository's original build files and scripts only. See the
 [bundled notice](licenses/NOTICE.md) for component terms and source references.
 
-PGO-compatible Crunchy PostgreSQL 18.6 plus VectorChord 1.1.1, initially for
+PGO-compatible Crunchy PostgreSQL 18.7 plus VectorChord 1.1.1, initially for
 `linux/amd64`. The final stage inherits the Crunchy runtime unchanged and adds
 only VectorChord library, control, and SQL files. pgvector remains supplied by
 Crunchy. No default command, user, or database configuration is overridden.
@@ -41,7 +41,7 @@ validation; run it for the exact candidate before production promotion. See
 ## Build dependencies
 
 The Crunchy base image is pinned by digest. The builder extracts PostgreSQL
-18.6 PGDG RHEL 9 headers (verified by SHA-256); the base does not ship server
+18.7 PGDG RHEL 9 headers (verified by SHA-256); the base does not ship server
 headers. It retains Crunchy's `pg_config` and checks that the header version
 matches the runtime. These are matching upstream-version headers, not Crunchy
 vendor development packages. Runtime smoke testing is required for every build.
@@ -69,17 +69,22 @@ users, databases, or credentials itself.
 
 ## Updates
 
-Renovate's Dockerfile manager tracks the Crunchy base. PostgreSQL minor updates
-must also update the matching PGDG header package and checksum. VectorChord and
-Rust versions/checksums are deliberately updated together by hand. Update the
-combined `config.yaml` version when PostgreSQL or VectorChord changes; bump
-`revision` for other packaging releases. Keep PostgreSQL on major 18 in this image line.
+Renovate's Dockerfile manager refreshes only the digest of the pinned Crunchy
+tag: Crunchy's registry does not list tags, so Renovate never proposes a new
+PostgreSQL minor or Crunchy build. Move the tag by hand to the `crunchy-postgres`
+tag in the PGO release's `images-by-tag` list and pin its multi-architecture
+index digest. PostgreSQL minor updates must also update the matching PGDG header
+package, built for the base's RHEL minor, and its checksum from the signed
+repository metadata. VectorChord and Rust versions/checksums are deliberately
+updated together by hand. Update the combined `config.yaml` version when
+PostgreSQL or VectorChord changes; bump `revision` for other packaging releases.
+Keep PostgreSQL on major 18 in this image line.
 
 Pull requests run native checks without building containers. Scheduled and
 manual main-branch runs build, smoke-test, and publish the exact tested image to
 Docker Hub and GHCR using existing `DOCKER_USERNAME`, `DOCKER_PASSWORD`, and
 `GITHUB_TOKEN` credentials. A new declaration publishes an immutable release
-(for example, `18.6-vectorchord1.1.1-r1`) and advances `latest`; successful builds
+(for example, `18.7-vectorchord1.1.1-r1`) and advances `latest`; successful builds
 update `edge`. Manual force rebuilds update `edge` without replacing the release.
 Pin the published release tag and digest in GitOps.
 

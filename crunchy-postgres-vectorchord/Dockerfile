@@ -1,4 +1,4 @@
-FROM registry.developers.crunchydata.com/crunchydata/crunchy-postgres:ubi9-18.6-2633@sha256:eb80bdfcb4d995f6a591b16deaa56932802d5b9f984c4c8e558ff11da3187ec3 AS base
+FROM registry.developers.crunchydata.com/crunchydata/crunchy-postgres:ubi9-18.7-2647@sha256:c625da568e0f017ce4f815e6fd777f2f05822ddaf0ec32e8961e21dd98b00233 AS base
 
 FROM base AS builder
 # Builder-only: microdnf and header installs need root; the final stage resets the user.
@@ -7,8 +7,8 @@ USER root
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Keep PGDG headers confined to the builder; preserve Crunchy's pg_config and runtime.
-ARG PG_DEVEL_VERSION=18.6-1PGDG.rhel9.8
-ARG PG_DEVEL_SHA256=8bbe900a0e69c25768ce3ae5a334f11c969e498e62c0b9c36a6d5b0d41646a87
+ARG PG_DEVEL_VERSION=18.7-1PGDG.rhel9.9
+ARG PG_DEVEL_SHA256=2c1e237b9d3d59e4be9ed27b73df34bc53fba516fa098797e64777034a0f5434
 ARG VECTORCHORD_VERSION=1.1.1
 ARG VECTORCHORD_SHA256=d70b5595bfc852f1f24c05c0a40272e7deecbb0ddf8ffdddec5afa42c2392b1e
 ARG RUST_VERSION=1.93.0

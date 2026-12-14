@@ -1,4 +1,4 @@
-version: 18.6-vectorchord1.1.1
+version: 18.7-vectorchord1.1.1
 versioning: upstream
 arch: linux/amd64
-revision: 2
+revision: 1
