@@ -69,11 +69,16 @@ users, databases, or credentials itself.
 
 ## Updates
 
-Renovate's Dockerfile manager tracks the Crunchy base. PostgreSQL minor updates
-must also update the matching PGDG header package and checksum. VectorChord and
-Rust versions/checksums are deliberately updated together by hand. Update the
-combined `config.yaml` version when PostgreSQL or VectorChord changes; bump
-`revision` for other packaging releases. Keep PostgreSQL on major 18 in this image line.
+Renovate's Dockerfile manager refreshes only the digest of the pinned Crunchy
+tag: Crunchy's registry does not list tags, so Renovate never proposes a new
+PostgreSQL minor or Crunchy build. Move the tag by hand to the `crunchy-postgres`
+tag in the PGO release's `images-by-tag` list and pin its multi-architecture
+index digest. PostgreSQL minor updates must also update the matching PGDG header
+package, built for the base's RHEL minor, and its checksum from the signed
+repository metadata. VectorChord and Rust versions/checksums are deliberately
+updated together by hand. Update the combined `config.yaml` version when
+PostgreSQL or VectorChord changes; bump `revision` for other packaging releases.
+Keep PostgreSQL on major 18 in this image line.
 
 Pull requests run native checks without building containers. Scheduled and
 manual main-branch runs build, smoke-test, and publish the exact tested image to
