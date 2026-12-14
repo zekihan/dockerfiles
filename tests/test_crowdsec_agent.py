@@ -45,7 +45,7 @@ class CrowdsecAgentTests(unittest.TestCase):
     def test_supervisor_depends_only_on_a_yaml_library(self):
         gomod = (IMAGE / 'supervisor/go.mod').read_text()
         requires = re.findall(r'(?m)^require (\S+) ', gomod)
-        self.assertEqual(requires, ['go.yaml.in/yaml/v3'])
+        self.assertEqual(requires, ['go.yaml.in/yaml/v4'])
 
     def test_labels_and_notices(self):
         for label in ('authors', 'vendor', 'licenses', 'source', 'title', 'description'):

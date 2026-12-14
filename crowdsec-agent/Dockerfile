@@ -21,7 +21,7 @@ RUN set -eu \
     && chmod 0755 /out/usr/local/bin/crowdsec-supervisor \
     && chmod 0644 /out/usr/local/lib/crowdsec-supervisor/apply-whitelists.sh \
     && cp /usr/local/go/LICENSE /out/usr/share/licenses/dockerfiles/go-LICENSE \
-    && yaml="$(go list -m -f '{{.Dir}}' go.yaml.in/yaml/v3)" \
+    && yaml="$(go list -m -f '{{.Dir}}' go.yaml.in/yaml/v4)" \
     && cp "$yaml/LICENSE" /out/usr/share/licenses/dockerfiles/go-yaml-LICENSE \
     && cp "$yaml/NOTICE" /out/usr/share/licenses/dockerfiles/go-yaml-NOTICE \
     && chmod 0644 /out/usr/share/licenses/dockerfiles/*

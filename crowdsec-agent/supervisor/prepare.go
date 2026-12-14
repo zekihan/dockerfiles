@@ -16,8 +16,9 @@ import (
 	"regexp"
 	"strconv"
 	"syscall"
+	"time"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 )
 
 var httpURL = regexp.MustCompile(`^https?://`)
@@ -55,6 +56,31 @@ func readDocuments(path string) ([]*yaml.Node, error) {
 	return docs, nil
 }
 
+// resolvedTag returns the node's short tag. Unlike yaml v3, v4 leaves the tag
+// of plain scalars empty when decoding into a Node, so resolve it by value.
+func resolvedTag(n *yaml.Node) string {
+	if n.Kind != yaml.ScalarNode || n.Tag != "" || n.Style&(yaml.SingleQuotedStyle|yaml.DoubleQuotedStyle|yaml.LiteralStyle|yaml.FoldedStyle) != 0 {
+		return n.ShortTag()
+	}
+	var v any
+	if err := n.Decode(&v); err != nil {
+		return n.ShortTag()
+	}
+	switch v.(type) {
+	case nil:
+		return "!!null"
+	case bool:
+		return "!!bool"
+	case int, int64, uint64:
+		return "!!int"
+	case float64:
+		return "!!float"
+	case time.Time:
+		return "!!timestamp"
+	}
+	return "!!str"
+}
+
 func mapping(doc *yaml.Node) *yaml.Node {
 	if doc.Kind == yaml.DocumentNode && len(doc.Content) == 1 {
 		doc = doc.Content[0]
@@ -75,7 +101,7 @@ func lookup(m *yaml.Node, key string) *yaml.Node {
 }
 
 func isNull(n *yaml.Node) bool {
-	return n == nil || (n.Kind == yaml.ScalarNode && n.ShortTag() == "!!null")
+	return n == nil || (n.Kind == yaml.ScalarNode && resolvedTag(n) == "!!null")
 }
 
 func remove(m *yaml.Node, keys ...string) {
@@ -145,7 +171,7 @@ func loadConnection(path string) (*yaml.Node, error) {
 		}
 	}
 	u := lookup(m, "url")
-	if u == nil || u.Kind != yaml.ScalarNode || u.ShortTag() != "!!str" || !httpURL.MatchString(u.Value) {
+	if u == nil || u.Kind != yaml.ScalarNode || resolvedTag(u) != "!!str" || !httpURL.MatchString(u.Value) {
 		return nil, fmt.Errorf("%s: url must be an http:// or https:// string", path)
 	}
 	return m, nil
@@ -275,7 +301,7 @@ func toJSON(buf *bytes.Buffer, n *yaml.Node) error {
 		buf.WriteByte(']')
 	case yaml.ScalarNode:
 		var value any = n.Value
-		switch n.ShortTag() {
+		switch resolvedTag(n) {
 		case "!!null":
 			value = nil
 		case "!!bool", "!!float":

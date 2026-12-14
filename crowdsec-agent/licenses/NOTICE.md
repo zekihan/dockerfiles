@@ -13,7 +13,7 @@ dockerfiles source repository and licensed under AGPL-3.0-only
 
 - the Go runtime and standard library, BSD-3-Clause (`go-LICENSE`);
   source: https://go.dev/src/;
-- go.yaml.in/yaml/v3, MIT and Apache-2.0 (`go-yaml-LICENSE`,
+- go.yaml.in/yaml/v4, MIT and Apache-2.0 (`go-yaml-LICENSE`,
   `go-yaml-NOTICE`); source: https://github.com/yaml/go-yaml.
 
 The image is independently packaged and is not an official CrowdSec image.
