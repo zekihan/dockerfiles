@@ -27,7 +27,7 @@ jobs:
   distroless_decide:
     name: Decide (distroless)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'distroless' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@2a93632f4084531318021b38d737d441c2f9ce6d # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@3627cdc09a7585aeb6aa7f52c0abd68755795bbf # main
     permissions:
       contents: read
       actions: read
@@ -55,7 +55,7 @@ jobs:
     needs:
     - distroless_decide
     - distroless_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@2a93632f4084531318021b38d737d441c2f9ce6d # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@3627cdc09a7585aeb6aa7f52c0abd68755795bbf # main
     permissions:
       contents: read
       packages: write
@@ -73,7 +73,7 @@ jobs:
   protonmailbridge_decide:
     name: Decide (protonmailbridge)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'protonmailbridge' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@2a93632f4084531318021b38d737d441c2f9ce6d # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@3627cdc09a7585aeb6aa7f52c0abd68755795bbf # main
     permissions:
       contents: read
       actions: read
@@ -101,7 +101,7 @@ jobs:
     needs:
     - protonmailbridge_decide
     - protonmailbridge_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@2a93632f4084531318021b38d737d441c2f9ce6d # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@3627cdc09a7585aeb6aa7f52c0abd68755795bbf # main
     permissions:
       contents: read
       packages: write
@@ -119,7 +119,7 @@ jobs:
   crunchy_postgres_vectorchord_decide:
     name: Decide (crunchy-postgres-vectorchord)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'crunchy-postgres-vectorchord' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@2a93632f4084531318021b38d737d441c2f9ce6d # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@3627cdc09a7585aeb6aa7f52c0abd68755795bbf # main
     permissions:
       contents: read
       actions: read
@@ -147,7 +147,7 @@ jobs:
     needs:
     - crunchy_postgres_vectorchord_decide
     - crunchy_postgres_vectorchord_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@2a93632f4084531318021b38d737d441c2f9ce6d # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@3627cdc09a7585aeb6aa7f52c0abd68755795bbf # main
     permissions:
       contents: read
       packages: write
@@ -166,7 +166,7 @@ jobs:
   crowdsec_agent_decide:
     name: Decide (crowdsec-agent)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'crowdsec-agent' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@2a93632f4084531318021b38d737d441c2f9ce6d # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@3627cdc09a7585aeb6aa7f52c0abd68755795bbf # main
     permissions:
       contents: read
       actions: read
@@ -194,7 +194,7 @@ jobs:
     needs:
     - crowdsec_agent_decide
     - crowdsec_agent_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@2a93632f4084531318021b38d737d441c2f9ce6d # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@3627cdc09a7585aeb6aa7f52c0abd68755795bbf # main
     permissions:
       contents: read
       packages: write
