@@ -13,6 +13,11 @@ docker run --rm --entrypoint sh "$image" -c '
   test -s /usr/local/lib/crowdsec-supervisor/apply-whitelists.sh
   test -s /usr/share/licenses/dockerfiles/NOTICE.md
   command -v yq cscli >/dev/null
+  ver_ge() { [ "$(printf "%s\n%s\n" "$1" "$2" | sort -V | head -n1)" = "$2" ]; }
+  rsync_version=$(rsync --version | sed -n "1s/.*version \([0-9.]*\).*/\1/p")
+  yq_version=$(yq --version | sed -n "s/.*version v\{0,1\}\([0-9.]*\).*/\1/p")
+  ver_ge "$rsync_version" 3.5.2 || { echo "rsync $rsync_version is older than 3.5.2" >&2; exit 1; }
+  ver_ge "$yq_version" 4.54.3 || { echo "yq $yq_version is older than 4.54.3" >&2; exit 1; }
 '
 docker run --rm --entrypoint crowdsec "$image" -version | grep -q '^version: v'
 
