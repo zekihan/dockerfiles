@@ -14,8 +14,9 @@ docker run --rm --entrypoint sh "$image" -c '
   test -s /usr/share/licenses/dockerfiles/NOTICE.md
   command -v yq cscli >/dev/null
   ver_ge() { [ "$(printf "%s\n%s\n" "$1" "$2" | sort -V | head -n1)" = "$2" ]; }
-  rsync_version=$(rsync --version | sed -n "1s/.*version \([0-9.]*\).*/\1/p")
+  rsync_version=$(rsync --version | sed -n "1s/^rsync[[:space:]]*version[[:space:]]*\([0-9][0-9.]*\).*/\1/p")
   yq_version=$(yq --version | sed -n "s/.*version v\{0,1\}\([0-9.]*\).*/\1/p")
+  test -n "$rsync_version" && test -n "$yq_version" || { echo "cannot parse rsync or yq version" >&2; exit 1; }
   ver_ge "$rsync_version" 3.5.2 || { echo "rsync $rsync_version is older than 3.5.2" >&2; exit 1; }
   ver_ge "$yq_version" 4.54.3 || { echo "yq $yq_version is older than 4.54.3" >&2; exit 1; }
 '

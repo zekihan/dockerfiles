@@ -95,5 +95,9 @@ docker buildx build --platform linux/amd64 --load -t local/crowdsec-agent crowds
 bash crowdsec-agent/smoke-test.sh local/crowdsec-agent
 ```
 
+The digest-pinned CrowdSec base supplies rsync and yq; the image does not
+override them. The smoke test enforces rsync >= 3.5.2 and yq >= 4.54.3, so a
+base bump that regresses either fails it.
+
 The image build runs `gofmt`, `go vet` and `go test` before cross-compiling. The
 final stage has no `RUN`, so the ARM64 image builds without emulation.
