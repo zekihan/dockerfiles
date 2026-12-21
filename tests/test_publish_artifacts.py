@@ -18,7 +18,7 @@ class PublicationTests(unittest.TestCase):
     def test_every_publisher_depends_on_checks_and_the_pinned_decision(self):
         doc = workflow('publish')
         publishers = {name: job for name, job in doc['jobs'].items() if name.endswith('_publish')}
-        self.assertEqual(len(publishers), 4)
+        self.assertEqual(len(publishers), 5)
         for name, job in publishers.items():
             key = name.removesuffix('_publish')
             self.assertEqual(job['needs'], [key + '_decide', key + '_checks'])
@@ -41,6 +41,9 @@ class PublicationTests(unittest.TestCase):
         crowdsec = publishers['crowdsec_agent_publish']['with']
         self.assertFalse(crowdsec['native-arm'])
         self.assertIn('crowdsec-agent/smoke-test.sh', crowdsec['smoke-command'])
+        paperless = publishers['paperless_ngx_publish']['with']
+        self.assertFalse(paperless['native-arm'])
+        self.assertIn('paperless-ngx/smoke-test.sh', paperless['smoke-command'])
 
     def test_native_checks_do_not_build_images(self):
         text = (ROOT / '.github/workflows/checks.yaml').read_text()

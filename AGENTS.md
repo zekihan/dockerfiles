@@ -5,7 +5,7 @@ This file provides guidance to AI Agents when working with code in this reposito
 ## Overview
 
 A monorepo of independent container images: `distroless`,
-`protonmailbridge`, `crunchy-postgres-vectorchord`, and `crowdsec-agent`. Each top-level
+`protonmailbridge`, `crunchy-postgres-vectorchord`, `crowdsec-agent`, and `paperless-ngx`. Each top-level
 image directory contains its Dockerfile and build configuration. The shared
 `.github/workflows/publish.yaml` workflow handles every image; adding an image
 requires wiring its per-image decide, checks, and publish jobs into that workflow
@@ -47,6 +47,7 @@ Run `python3 -m unittest discover -s tests -v` for release security checks (requ
 - **protonmailbridge** — builds on native amd64 and arm64 runners and runs as non-root UID 65532.
 - **crunchy-postgres-vectorchord** — amd64-only; smoke-tests the prepared artifact before publication.
 - **crowdsec-agent** — upstream CrowdSec plus a static Go supervisor (`crowdsec-agent/supervisor`) for health, hub refresh and init-container preparation. The final stage only adds files (no `RUN`), and `/usr/local/sbin/crowdsec` symlinks to the supervisor so the upstream entrypoint goes through it. `apply-whitelists.sh` is copied unchanged from homelab. `version` tracks the CrowdSec tag; keep it in step with the `FROM` pin. Run `go test ./...` in `supervisor/` and `smoke-test.sh` against a local build.
+- **paperless-ngx** — upstream Paperless-ngx plus the checksum-pinned tessdata_fast 4.1.0 Turkish model, so the homelab deployment needs no startup `apt-get` and runs as the non-root `paperless` user. The Dockerfile only adds files (no `RUN`). `version` tracks the Paperless-ngx tag; keep it in step with the `FROM` pin.
 
 ## Conventions
 

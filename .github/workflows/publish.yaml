@@ -13,6 +13,7 @@ name: Publish images
         - protonmailbridge
         - crunchy-postgres-vectorchord
         - crowdsec-agent
+        - paperless-ngx
         default: all
       force:
         description: Rebuild unchanged inputs; never replace released versions
@@ -207,6 +208,53 @@ jobs:
       platforms: ${{ needs.crowdsec_agent_checks.outputs.platforms }}
       native-arm: false
       smoke-command: bash crowdsec-agent/smoke-test.sh local/publishing-smoke:latest
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  paperless_ngx_decide:
+    name: Decide (paperless-ngx)
+    if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'paperless-ngx' }}
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    with:
+      image: paperless-ngx
+      mode: declarative
+      version-file: paperless-ngx/config.yaml
+      input-paths: '["paperless-ngx", ".github/workflows", ".github/scripts", "tests"]'
+      force: ${{ inputs.force || false }}
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  paperless_ngx_checks:
+    name: Checks (paperless-ngx)
+    needs: paperless_ngx_decide
+    if: ${{ needs.paperless_ngx_decide.outputs.build == 'true' }}
+    uses: ./.github/workflows/checks.yaml
+    permissions:
+      contents: read
+    with:
+      image: paperless-ngx
+  paperless_ngx_publish:
+    name: Image (paperless-ngx)
+    needs:
+    - paperless_ngx_decide
+    - paperless_ngx_checks
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: paperless-ngx
+      mode: declarative
+      version: ${{ needs.paperless_ngx_decide.outputs.version }}
+      fingerprint: ${{ needs.paperless_ngx_decide.outputs.fingerprint }}
+      context: paperless-ngx
+      platforms: ${{ needs.paperless_ngx_checks.outputs.platforms }}
+      native-arm: false
+      smoke-command: bash paperless-ngx/smoke-test.sh local/publishing-smoke:latest
     secrets:
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
       DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
