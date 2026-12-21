@@ -1,4 +1,4 @@
-FROM ghcr.io/paperless-ngx/paperless-ngx:3.6.2@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628 AS final
+FROM ghcr.io/paperless-ngx/paperless-ngx:3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517 AS final
 
 # The same file Debian's tesseract-ocr-tur 1:4.1.0-2 installs, so the container
 # needs no apt-get at startup and can run as its non-root paperless user.
