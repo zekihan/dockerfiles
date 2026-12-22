@@ -1,7 +1,7 @@
 FROM docker.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 AS upstream
 
 # Stand-ins for packages Chromium only pulls in for GPU rendering and icons, as upstream does.
-FROM docker.io/library/python:3.11-slim-trixie@sha256:d53230baf257e695b3d3096b8bfe47bb24ebde171eb74b9d3c5164cf017849cf AS stand-ins
+FROM docker.io/library/python:3.15-slim-trixie@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f AS stand-ins
 RUN set -eu; \
     for name in libgl1-mesa-dri adwaita-icon-theme; do \
         mkdir -p "/pkg/$name/DEBIAN"; \
@@ -10,7 +10,7 @@ RUN set -eu; \
         dpkg-deb --build "/pkg/$name" "/$name.deb"; \
     done
 
-FROM docker.io/library/python:3.11-slim-trixie@sha256:d53230baf257e695b3d3096b8bfe47bb24ebde171eb74b9d3c5164cf017849cf AS final
+FROM docker.io/library/python:3.15-slim-trixie@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f AS final
 
 # Bumping this rebuilds the image, which also picks up every other Debian fix.
 # renovate: datasource=deb depName=chromium registryUrl=https://deb.debian.org/debian-security?suite=trixie-security&components=main&binaryArch=amd64
