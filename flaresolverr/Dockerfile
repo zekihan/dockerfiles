@@ -36,7 +36,7 @@ COPY --from=upstream /app/requirements.txt ./
 # Upstream pins an older certifi. Selenium's own driver downloader is not used here:
 # FlareSolverr passes the driver installed above.
 # renovate: datasource=pypi depName=certifi
-ARG CERTIFI_VERSION=2026.10.18
+ARG CERTIFI_VERSION=2026.11.20
 RUN set -eu; \
     sed -i "s/^certifi==.*/certifi==$CERTIFI_VERSION/" requirements.txt; \
     pip install --no-cache-dir --root-user-action=ignore -r requirements.txt; \
