@@ -48,6 +48,7 @@ inventory of every dependency in an upstream base image.
 - [Crunchy PostgreSQL / VectorChord notices](crunchy-postgres-vectorchord/licenses/NOTICE.md)
 - [CrowdSec agent](crowdsec-agent/README.md) ([notices](crowdsec-agent/licenses/NOTICE.md))
 - [Paperless-ngx](paperless-ngx/README.md) ([notices](paperless-ngx/licenses/NOTICE.md))
+- [FlareSolverr](flaresolverr/README.md) ([notices](flaresolverr/licenses/NOTICE.md))
 
 The Crunchy image uses software from the Crunchy Data Developer Program, whose
 terms restrict redistribution. Publishing remains enabled. The notice is not

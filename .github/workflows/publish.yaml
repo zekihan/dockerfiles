@@ -14,6 +14,7 @@ name: Publish images
         - crunchy-postgres-vectorchord
         - crowdsec-agent
         - paperless-ngx
+        - flaresolverr
         default: all
       force:
         description: Rebuild unchanged inputs; never replace released versions
@@ -255,6 +256,53 @@ jobs:
       platforms: ${{ needs.paperless_ngx_checks.outputs.platforms }}
       native-arm: false
       smoke-command: bash paperless-ngx/smoke-test.sh local/publishing-smoke:latest
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  flaresolverr_decide:
+    name: Decide (flaresolverr)
+    if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'flaresolverr' }}
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    with:
+      image: flaresolverr
+      mode: declarative
+      version-file: flaresolverr/config.yaml
+      input-paths: '["flaresolverr", ".github/workflows", ".github/scripts", "tests"]'
+      force: ${{ inputs.force || false }}
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  flaresolverr_checks:
+    name: Checks (flaresolverr)
+    needs: flaresolverr_decide
+    if: ${{ needs.flaresolverr_decide.outputs.build == 'true' }}
+    uses: ./.github/workflows/checks.yaml
+    permissions:
+      contents: read
+    with:
+      image: flaresolverr
+  flaresolverr_publish:
+    name: Image (flaresolverr)
+    needs:
+    - flaresolverr_decide
+    - flaresolverr_checks
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: flaresolverr
+      mode: declarative
+      version: ${{ needs.flaresolverr_decide.outputs.version }}
+      fingerprint: ${{ needs.flaresolverr_decide.outputs.fingerprint }}
+      context: flaresolverr
+      platforms: ${{ needs.flaresolverr_checks.outputs.platforms }}
+      native-arm: false
+      smoke-command: bash flaresolverr/smoke-test.sh local/publishing-smoke:latest
     secrets:
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
       DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}

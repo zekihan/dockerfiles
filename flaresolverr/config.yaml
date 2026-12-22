@@ -1,0 +1,4 @@
+version: 3.5.2 # renovate: depName=docker.io/flaresolverr/flaresolverr datasource=docker extractVersion=^v(?<version>.*)$
+versioning: upstream
+arch: linux/amd64
+revision: 1
