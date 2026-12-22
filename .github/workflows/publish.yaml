@@ -15,6 +15,7 @@ name: Publish images
         - crowdsec-agent
         - paperless-ngx
         - flaresolverr
+        - semaphore
         default: all
       force:
         description: Rebuild unchanged inputs; never replace released versions
@@ -303,6 +304,53 @@ jobs:
       platforms: ${{ needs.flaresolverr_checks.outputs.platforms }}
       native-arm: false
       smoke-command: bash flaresolverr/smoke-test.sh local/publishing-smoke:latest
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  semaphore_decide:
+    name: Decide (semaphore)
+    if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'semaphore' }}
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    with:
+      image: semaphore
+      mode: declarative
+      version-file: semaphore/config.yaml
+      input-paths: '["semaphore", ".github/workflows", ".github/scripts", "tests"]'
+      force: ${{ inputs.force || false }}
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  semaphore_checks:
+    name: Checks (semaphore)
+    needs: semaphore_decide
+    if: ${{ needs.semaphore_decide.outputs.build == 'true' }}
+    uses: ./.github/workflows/checks.yaml
+    permissions:
+      contents: read
+    with:
+      image: semaphore
+  semaphore_publish:
+    name: Image (semaphore)
+    needs:
+    - semaphore_decide
+    - semaphore_checks
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: semaphore
+      mode: declarative
+      version: ${{ needs.semaphore_decide.outputs.version }}
+      fingerprint: ${{ needs.semaphore_decide.outputs.fingerprint }}
+      context: semaphore
+      platforms: ${{ needs.semaphore_checks.outputs.platforms }}
+      native-arm: false
+      smoke-command: bash semaphore/smoke-test.sh local/publishing-smoke:latest
     secrets:
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
       DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}

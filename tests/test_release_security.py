@@ -5,7 +5,7 @@ import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGES = ('distroless', 'protonmailbridge', 'crowdsec-agent', 'paperless-ngx', 'flaresolverr')
+IMAGES = ('distroless', 'protonmailbridge', 'crowdsec-agent', 'paperless-ngx', 'flaresolverr', 'semaphore')
 
 
 def yaml(path):

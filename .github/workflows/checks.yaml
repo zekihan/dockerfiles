@@ -40,8 +40,9 @@ jobs:
         bash -n crowdsec-agent/smoke-test.sh
         bash -n paperless-ngx/smoke-test.sh
         bash -n flaresolverr/smoke-test.sh
+        bash -n semaphore/smoke-test.sh
         sh -n crowdsec-agent/apply-whitelists.sh
-        shellcheck crunchy-postgres-vectorchord/smoke-test.sh crowdsec-agent/smoke-test.sh crowdsec-agent/apply-whitelists.sh paperless-ngx/smoke-test.sh flaresolverr/smoke-test.sh
+        shellcheck crunchy-postgres-vectorchord/smoke-test.sh crowdsec-agent/smoke-test.sh crowdsec-agent/apply-whitelists.sh paperless-ngx/smoke-test.sh flaresolverr/smoke-test.sh semaphore/smoke-test.sh
     - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       if: ${{ inputs.image == '' || inputs.image == 'crowdsec-agent' }}
       with:

@@ -49,6 +49,7 @@ inventory of every dependency in an upstream base image.
 - [CrowdSec agent](crowdsec-agent/README.md) ([notices](crowdsec-agent/licenses/NOTICE.md))
 - [Paperless-ngx](paperless-ngx/README.md) ([notices](paperless-ngx/licenses/NOTICE.md))
 - [FlareSolverr](flaresolverr/README.md) ([notices](flaresolverr/licenses/NOTICE.md))
+- [Semaphore](semaphore/README.md) ([notices](semaphore/licenses/NOTICE.md))
 
 The Crunchy image uses software from the Crunchy Data Developer Program, whose
 terms restrict redistribution. Publishing remains enabled. The notice is not
