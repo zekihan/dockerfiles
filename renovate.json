@@ -11,6 +11,16 @@
         "github-actions"
       ],
       "pinDigests": true
+    },
+    {
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "docker.io/gotenberg/gotenberg",
+        "gotenberg/gotenberg"
+      ],
+      "allowedVersions": "<9"
     }
   ]
 }
