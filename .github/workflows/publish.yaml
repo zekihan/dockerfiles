@@ -408,7 +408,7 @@ jobs:
   bazarr_decide:
     name: Decide (bazarr)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'bazarr' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
     permissions:
       contents: read
       actions: read
@@ -436,7 +436,7 @@ jobs:
     needs:
     - bazarr_decide
     - bazarr_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
     permissions:
       contents: read
       packages: write
@@ -455,7 +455,7 @@ jobs:
   sonarr_decide:
     name: Decide (sonarr)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'sonarr' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
     permissions:
       contents: read
       actions: read
@@ -483,7 +483,7 @@ jobs:
     needs:
     - sonarr_decide
     - sonarr_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
     permissions:
       contents: read
       packages: write
