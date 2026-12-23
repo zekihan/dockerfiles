@@ -50,6 +50,10 @@ inventory of every dependency in an upstream base image.
 - [Paperless-ngx](paperless-ngx/README.md) ([notices](paperless-ngx/licenses/NOTICE.md))
 - [FlareSolverr](flaresolverr/README.md) ([notices](flaresolverr/licenses/NOTICE.md))
 - [Semaphore](semaphore/README.md) ([notices](semaphore/licenses/NOTICE.md))
+- [Gotenberg 8](gotenberg/Dockerfile) ([notices](gotenberg/licenses/NOTICE.md))
+- [Bazarr](bazarr/Dockerfile) ([notices](bazarr/licenses/NOTICE.md))
+- [Sonarr](sonarr/Dockerfile) ([notices](sonarr/licenses/NOTICE.md))
+- [Exportarr](exportarr/Dockerfile) ([notices](exportarr/licenses/NOTICE.md))
 
 The Crunchy image uses software from the Crunchy Data Developer Program, whose
 terms restrict redistribution. Publishing remains enabled. The notice is not

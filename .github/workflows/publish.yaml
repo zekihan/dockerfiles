@@ -16,6 +16,10 @@ name: Publish images
         - paperless-ngx
         - flaresolverr
         - semaphore
+        - gotenberg
+        - bazarr
+        - sonarr
+        - exportarr
         default: all
       force:
         description: Rebuild unchanged inputs; never replace released versions
@@ -351,6 +355,194 @@ jobs:
       platforms: ${{ needs.semaphore_checks.outputs.platforms }}
       native-arm: false
       smoke-command: bash semaphore/smoke-test.sh local/publishing-smoke:latest
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  gotenberg_decide:
+    name: Decide (gotenberg)
+    if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'gotenberg' }}
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    with:
+      image: gotenberg
+      mode: declarative
+      version-file: gotenberg/config.yaml
+      input-paths: '["gotenberg", ".github/workflows", ".github/scripts", "tests"]'
+      force: ${{ inputs.force || false }}
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  gotenberg_checks:
+    name: Checks (gotenberg)
+    needs: gotenberg_decide
+    if: ${{ needs.gotenberg_decide.outputs.build == 'true' }}
+    uses: ./.github/workflows/checks.yaml
+    permissions:
+      contents: read
+    with:
+      image: gotenberg
+  gotenberg_publish:
+    name: Image (gotenberg)
+    needs:
+    - gotenberg_decide
+    - gotenberg_checks
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: gotenberg
+      mode: declarative
+      version: ${{ needs.gotenberg_decide.outputs.version }}
+      fingerprint: ${{ needs.gotenberg_decide.outputs.fingerprint }}
+      context: gotenberg
+      platforms: ${{ needs.gotenberg_checks.outputs.platforms }}
+      native-arm: false
+      smoke-command: bash gotenberg/smoke-test.sh local/publishing-smoke:latest
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  bazarr_decide:
+    name: Decide (bazarr)
+    if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'bazarr' }}
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    with:
+      image: bazarr
+      mode: declarative
+      version-file: bazarr/config.yaml
+      input-paths: '["bazarr", ".github/workflows", ".github/scripts", "tests"]'
+      force: ${{ inputs.force || false }}
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  bazarr_checks:
+    name: Checks (bazarr)
+    needs: bazarr_decide
+    if: ${{ needs.bazarr_decide.outputs.build == 'true' }}
+    uses: ./.github/workflows/checks.yaml
+    permissions:
+      contents: read
+    with:
+      image: bazarr
+  bazarr_publish:
+    name: Image (bazarr)
+    needs:
+    - bazarr_decide
+    - bazarr_checks
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: bazarr
+      mode: declarative
+      version: ${{ needs.bazarr_decide.outputs.version }}
+      fingerprint: ${{ needs.bazarr_decide.outputs.fingerprint }}
+      context: bazarr
+      platforms: ${{ needs.bazarr_checks.outputs.platforms }}
+      native-arm: false
+      smoke-command: bash bazarr/smoke-test.sh local/publishing-smoke:latest
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  sonarr_decide:
+    name: Decide (sonarr)
+    if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'sonarr' }}
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    with:
+      image: sonarr
+      mode: declarative
+      version-file: sonarr/config.yaml
+      input-paths: '["sonarr", ".github/workflows", ".github/scripts", "tests"]'
+      force: ${{ inputs.force || false }}
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  sonarr_checks:
+    name: Checks (sonarr)
+    needs: sonarr_decide
+    if: ${{ needs.sonarr_decide.outputs.build == 'true' }}
+    uses: ./.github/workflows/checks.yaml
+    permissions:
+      contents: read
+    with:
+      image: sonarr
+  sonarr_publish:
+    name: Image (sonarr)
+    needs:
+    - sonarr_decide
+    - sonarr_checks
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: sonarr
+      mode: declarative
+      version: ${{ needs.sonarr_decide.outputs.version }}
+      fingerprint: ${{ needs.sonarr_decide.outputs.fingerprint }}
+      context: sonarr
+      platforms: ${{ needs.sonarr_checks.outputs.platforms }}
+      native-arm: false
+      smoke-command: bash sonarr/smoke-test.sh local/publishing-smoke:latest
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  exportarr_decide:
+    name: Decide (exportarr)
+    if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'exportarr' }}
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    with:
+      image: exportarr
+      mode: declarative
+      version-file: exportarr/config.yaml
+      input-paths: '["exportarr", ".github/workflows", ".github/scripts", "tests"]'
+      force: ${{ inputs.force || false }}
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  exportarr_checks:
+    name: Checks (exportarr)
+    needs: exportarr_decide
+    if: ${{ needs.exportarr_decide.outputs.build == 'true' }}
+    uses: ./.github/workflows/checks.yaml
+    permissions:
+      contents: read
+    with:
+      image: exportarr
+  exportarr_publish:
+    name: Image (exportarr)
+    needs:
+    - exportarr_decide
+    - exportarr_checks
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: exportarr
+      mode: declarative
+      version: ${{ needs.exportarr_decide.outputs.version }}
+      fingerprint: ${{ needs.exportarr_decide.outputs.fingerprint }}
+      context: exportarr
+      platforms: ${{ needs.exportarr_checks.outputs.platforms }}
+      native-arm: false
+      smoke-command: bash exportarr/smoke-test.sh local/publishing-smoke:latest
     secrets:
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
       DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}

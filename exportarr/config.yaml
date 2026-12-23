@@ -1,0 +1,4 @@
+version: 2.3.0
+versioning: upstream
+arch: linux/amd64
+revision: 1

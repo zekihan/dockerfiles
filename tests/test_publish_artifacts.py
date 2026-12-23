@@ -18,7 +18,10 @@ class PublicationTests(unittest.TestCase):
     def test_every_publisher_depends_on_checks_and_the_pinned_decision(self):
         doc = workflow('publish')
         publishers = {name: job for name, job in doc['jobs'].items() if name.endswith('_publish')}
-        self.assertEqual(len(publishers), 7)
+        self.assertEqual(
+            set(publishers),
+            {config.parent.name.replace('-', '_') + '_publish' for config in ROOT.glob('*/config.yaml')},
+        )
         for name, job in publishers.items():
             key = name.removesuffix('_publish')
             self.assertEqual(job['needs'], [key + '_decide', key + '_checks'])
@@ -50,6 +53,10 @@ class PublicationTests(unittest.TestCase):
         semaphore = publishers['semaphore_publish']['with']
         self.assertFalse(semaphore['native-arm'])
         self.assertIn('semaphore/smoke-test.sh', semaphore['smoke-command'])
+        for name in ('gotenberg', 'bazarr', 'sonarr', 'exportarr'):
+            publisher = publishers[name + '_publish']['with']
+            self.assertFalse(publisher['native-arm'])
+            self.assertIn(name + '/smoke-test.sh', publisher['smoke-command'])
 
     def test_native_checks_do_not_build_images(self):
         text = (ROOT / '.github/workflows/checks.yaml').read_text()
