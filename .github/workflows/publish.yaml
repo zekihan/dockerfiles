@@ -34,7 +34,7 @@ jobs:
   distroless_decide:
     name: Decide (distroless)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'distroless' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -62,7 +62,7 @@ jobs:
     needs:
     - distroless_decide
     - distroless_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
@@ -80,7 +80,7 @@ jobs:
   protonmailbridge_decide:
     name: Decide (protonmailbridge)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'protonmailbridge' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -108,7 +108,7 @@ jobs:
     needs:
     - protonmailbridge_decide
     - protonmailbridge_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
@@ -126,7 +126,7 @@ jobs:
   crunchy_postgres_vectorchord_decide:
     name: Decide (crunchy-postgres-vectorchord)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'crunchy-postgres-vectorchord' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -154,7 +154,7 @@ jobs:
     needs:
     - crunchy_postgres_vectorchord_decide
     - crunchy_postgres_vectorchord_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
@@ -173,7 +173,7 @@ jobs:
   crowdsec_agent_decide:
     name: Decide (crowdsec-agent)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'crowdsec-agent' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -201,7 +201,7 @@ jobs:
     needs:
     - crowdsec_agent_decide
     - crowdsec_agent_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
@@ -220,7 +220,7 @@ jobs:
   paperless_ngx_decide:
     name: Decide (paperless-ngx)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'paperless-ngx' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -248,7 +248,7 @@ jobs:
     needs:
     - paperless_ngx_decide
     - paperless_ngx_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
@@ -267,7 +267,7 @@ jobs:
   flaresolverr_decide:
     name: Decide (flaresolverr)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'flaresolverr' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -295,7 +295,7 @@ jobs:
     needs:
     - flaresolverr_decide
     - flaresolverr_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
@@ -314,7 +314,7 @@ jobs:
   semaphore_decide:
     name: Decide (semaphore)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'semaphore' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -342,7 +342,7 @@ jobs:
     needs:
     - semaphore_decide
     - semaphore_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
@@ -361,7 +361,7 @@ jobs:
   gotenberg_decide:
     name: Decide (gotenberg)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'gotenberg' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -389,7 +389,7 @@ jobs:
     needs:
     - gotenberg_decide
     - gotenberg_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
@@ -408,7 +408,7 @@ jobs:
   bazarr_decide:
     name: Decide (bazarr)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'bazarr' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -436,7 +436,7 @@ jobs:
     needs:
     - bazarr_decide
     - bazarr_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
@@ -455,7 +455,7 @@ jobs:
   sonarr_decide:
     name: Decide (sonarr)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'sonarr' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -483,7 +483,7 @@ jobs:
     needs:
     - sonarr_decide
     - sonarr_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
@@ -502,7 +502,7 @@ jobs:
   exportarr_decide:
     name: Decide (exportarr)
     if: ${{ github.event_name == 'schedule' || inputs.image == 'all' || inputs.image == 'exportarr' }}
-    uses: zekihan/release-workflows/.github/workflows/decide.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/decide.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       actions: read
@@ -530,7 +530,7 @@ jobs:
     needs:
     - exportarr_decide
     - exportarr_checks
-    uses: zekihan/release-workflows/.github/workflows/image.yaml@bc8a6d39e6058376f621b4a571039c6d43ed797e # main
+    uses: zekihan/release-workflows/.github/workflows/image.yaml@b9e0a6063efc46d790c74e42cecc3269a893b092 # main
     permissions:
       contents: read
       packages: write
