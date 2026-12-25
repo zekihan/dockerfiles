@@ -1,6 +1,6 @@
 # sonarr third-party notices
 
-Upstream source and license are at https://github.com/Sonarr/Sonarr/tree/v4.0.20.3012.
+Upstream source and license are at https://github.com/Sonarr/Sonarr/tree/v5.0.0.3190.
 The corresponding upstream license is included as sonarr-LICENSE.
 Distribution packages retain their own license notices.
 
