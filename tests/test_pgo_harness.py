@@ -28,6 +28,55 @@ class HarnessTests(unittest.TestCase):
         self.args = pgo.arguments(self.argv)
         self.h = pgo.Harness(self.args, self.root)
 
+    def test_waits_share_one_phase_timeout_and_limit_the_last_sleep(self):
+        self.args.timeout = 4
+        now = 0
+
+        def advance(seconds):
+            nonlocal now
+            now += seconds
+
+        with patch.object(pgo.time, 'monotonic', lambda: now), patch.object(pgo.time, 'sleep', advance):
+            harness = pgo.Harness(self.args, self.root)
+            self.assertTrue(harness.wait(lambda: now >= 3))
+            with self.assertRaisesRegex(RuntimeError, 'timed out'):
+                harness.wait(lambda: False)
+            self.assertEqual(now, 4)
+
+    def test_wait_rejects_a_result_after_the_deadline(self):
+        self.args.timeout = 1
+        now = 0
+
+        def slow_check():
+            nonlocal now
+            now += 2
+            return True
+
+        with patch.object(pgo.time, 'monotonic', lambda: now), self.assertRaisesRegex(RuntimeError, 'timed out'):
+            pgo.Harness(self.args, self.root).wait(slow_check)
+
+    def test_commands_use_remaining_phase_time_but_cleanup_has_its_own_budget(self):
+        self.args.timeout = 5
+        now = 0
+        commands = []
+
+        def run(argv, data=None, timeout=180):
+            nonlocal now
+            commands.append((argv[1], timeout))
+            now += 2
+            if argv[0] == 'kubectl':
+                raise RuntimeError('stop at operator manifest')
+            return ''
+
+        with patch.object(pgo.time, 'monotonic', lambda: now), patch.object(pgo, 'run', run):
+            harness = pgo.Harness(self.args, self.root)
+            with self.assertRaisesRegex(RuntimeError, 'operator manifest'):
+                harness.execute()
+            now += 10
+            harness.finish()
+        self.assertEqual(commands, [('get', 5), ('create', 3), ('--kubeconfig', 5), ('delete', 180)])
+        self.assertEqual(harness.evidence['cleanup'], 'passed')
+
     def test_opt_in_and_immutable_images_required(self):
         for args in (self.argv[1:], [a.replace(IMAGE, 'latest') for a in self.argv]):
             with self.assertRaises(SystemExit):

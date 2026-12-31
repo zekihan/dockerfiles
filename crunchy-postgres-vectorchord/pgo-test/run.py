@@ -59,13 +59,25 @@ class Harness:
         self.name = 'ops26-' + uuid.uuid4().hex[:16]
         self.config = str(Path(directory) / 'kubeconfig')
         self.created = False
-        self.stage = 'preflight'
+        self.begin_stage('preflight')
         self.evidence = {'candidate': args.image, 'stages': []}
+
+    def begin_stage(self, stage):
+        self.stage = stage
+        self.deadline = time.monotonic() + self.args.timeout
+
+    def remaining(self, limit):
+        if self.deadline is None:
+            return limit
+        seconds = self.deadline - time.monotonic()
+        if seconds <= 0:
+            raise RuntimeError('timed out during ' + self.stage)
+        return min(limit, seconds)
 
     def k(self, *args, data=None, namespaced=True):
         namespace = ['-n', 'pgo-test'] if namespaced else []
         return run(['kubectl', '--kubeconfig', self.config, '--context', 'kind-' + self.name,
-                    '--request-timeout=30s', *namespace, *args], data)
+                    '--request-timeout=30s', *namespace, *args], data, timeout=self.remaining(180))
 
     def apply(self, obj):
         self.k('apply', '-f', '-', data=json.dumps(obj))
@@ -75,15 +87,15 @@ class Harness:
                                  '-o', 'json'))['items']
 
     def wait(self, predicate):
-        deadline = time.monotonic() + self.args.timeout
-        while time.monotonic() < deadline:
+        while time.monotonic() < self.deadline:
             try:
                 result = predicate()
-                if result:
-                    return result
             except (RuntimeError, KeyError, ValueError):
-                pass
-            time.sleep(3)
+                result = None
+            delay = self.remaining(3)
+            if result:
+                return result
+            time.sleep(delay)
         raise RuntimeError('timed out during ' + self.stage)
 
     def members(self, cluster):
@@ -116,19 +128,20 @@ class Harness:
         self.evidence['stages'].append(stage)
 
     def execute(self):
-        self.stage = 'kind creation'
+        self.begin_stage('kind creation')
         # A random name plus pre-existence check prevents deleting another run.
-        if self.name in run(['kind', 'get', 'clusters']).splitlines():
+        if self.name in run(['kind', 'get', 'clusters'], timeout=self.remaining(180)).splitlines():
             raise RuntimeError('generated cluster already exists')
+        timeout = self.remaining(300)
         self.created = True  # also clean partially-created kind nodes on failure
         run(['kind', 'create', 'cluster', '--name', self.name, '--kubeconfig', self.config,
-             '--image', self.args.node_image, '--wait', '180s'], timeout=300)
-        self.stage = 'operator installation'
+             '--image', self.args.node_image, '--wait', '180s'], timeout=timeout)
+        self.begin_stage('operator installation')
         self.k('apply', '--server-side', '-f', str(self.args.operator_manifest), namespaced=False)
         self.k('wait', '--for=condition=Established',
                'crd/postgresclusters.' + PREFIX[:-1], '--timeout=120s')
         self.apply({'apiVersion': 'v1', 'kind': 'Namespace', 'metadata': {'name': 'pgo-test'}})
-        self.stage = 'source reconciliation'
+        self.begin_stage('source reconciliation')
         self.apply(manifest('source', self.args.image, self.args.backrest_image))
         leader, follower = self.wait(lambda: self.members('source'))
         def initial_backup_ready():
@@ -141,7 +154,7 @@ class Harness:
         if self.sql(follower, 'SELECT pg_is_in_recovery();') != 't':
             raise RuntimeError('promotion target is not a replica')
         self.checkpoint(self.stage)
-        self.stage = 'replica promotion'
+        self.begin_stage('replica promotion')
         self.k('exec', leader, '-c', 'database', '--', 'patronictl', 'switchover',
                '--leader', leader, '--candidate', follower, '--force')
         def promoted():
@@ -156,7 +169,7 @@ class Harness:
             "SELECT timeline_id = ('x' || left(pg_walfile_name(pg_current_wal_lsn()), 8))::bit(32)::bigint "
             "FROM pg_control_checkpoint();") == 't')
         self.checkpoint(self.stage)
-        self.stage = 'full pgBackRest backup'
+        self.begin_stage('full pgBackRest backup')
         self.k('exec', leader, '-c', 'database', '--', 'pgbackrest', '--stanza=db',
                '--repo=1', '--type=full', 'backup')
         info = json.loads(self.k('exec', leader, '-c', 'database', '--',
@@ -167,7 +180,7 @@ class Harness:
             raise RuntimeError('unexpected backup label')
         self.evidence['backup'] = backup
         self.checkpoint(self.stage)
-        self.stage = 'pgBackRest recovery'
+        self.begin_stage('pgBackRest recovery')
         # Removing the live table proves the clone is recovered from the selected backup.
         self.sql(leader, 'DROP TABLE embeddings;')
         self.apply(manifest('recovered', self.args.image, self.args.backrest_image, backup))
@@ -176,6 +189,8 @@ class Harness:
         self.checkpoint(self.stage)
 
     def finish(self):
+        # Diagnostics and cleanup retain their own command limits after a timeout.
+        self.deadline = None
         try:
             self.evidence['pods'] = sanitized_pods(json.loads(
                 self.k('get', 'pods', '-o', 'json'))['items']) if Path(self.config).exists() else []
