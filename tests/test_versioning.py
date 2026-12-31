@@ -1,11 +1,20 @@
 """Every image config states its versioning profile and matches it."""
-from pathlib import Path
 import re
 import unittest
+from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def valid_upstream_release(config):
+    version = config.get('version')
+    revision = config.get('revision')
+    if not isinstance(version, str) or type(revision) is not int or revision <= 0:
+        return False
+    tag = f'{version}-r{revision}'
+    return re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}', tag) is not None
 
 
 class VersioningTests(unittest.TestCase):
@@ -30,11 +39,19 @@ class VersioningTests(unittest.TestCase):
                 config = yaml.safe_load(path.read_text())
                 self.assertIn(config.get('versioning'), ('upstream', 'own'))
                 if config['versioning'] == 'upstream':
-                    self.assertIsInstance(config.get('revision'), int)
-                    self.assertGreater(config['revision'], 0)
+                    self.assertTrue(valid_upstream_release(config),
+                                    'expected a valid version-rN tag with a positive integer revision')
                 else:
                     self.assertNotIn('revision', config)
                     self.assertRegex(str(config['version']), r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$')
+
+    def test_invalid_upstream_releases(self):
+        for fields in ('revision: 1', 'version: ""\nrevision: 1', 'version: "1 2"\nrevision: 1',
+                       'version: 1.2.3\nrevision: true', 'version: 1.2.3\nrevision: 0',
+                       'version: 1.2.3', 'version: ' + 'a' * 126 + '\nrevision: 1'):
+            with self.subTest(fields=fields):
+                config = yaml.safe_load('versioning: upstream\n' + fields)
+                self.assertFalse(valid_upstream_release(config))
 
 
 if __name__ == '__main__':
