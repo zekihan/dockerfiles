@@ -1,15 +1,26 @@
-from pathlib import Path
+import json
 import shlex
 import stat
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
+
+DOCKERFILE = Path(__file__).resolve().parents[1] / 'distroless' / 'Dockerfile'
 
 
 class DistrolessTests(unittest.TestCase):
+    def test_child_image_can_supply_just_an_exec_form_cmd(self):
+        final = DOCKERFILE.read_text().split('FROM scratch', 1)[1]
+        entrypoint = []
+        for line in final.splitlines():
+            if line.startswith('ENTRYPOINT '):
+                entrypoint = json.loads(line.removeprefix('ENTRYPOINT '))
+        cmd = ['/app', '--help']
+        self.assertEqual(entrypoint + cmd, cmd)
+
     def test_tmp_is_writable_with_sticky_bit(self):
-        dockerfile = Path(__file__).resolve().parents[1] / 'distroless' / 'Dockerfile'
-        instructions = dockerfile.read_text().replace('\\\n', '').splitlines()
+        instructions = DOCKERFILE.read_text().replace('\\\n', '').splitlines()
         setup = next(
             line.removeprefix('RUN ') for line in instructions
             if line.startswith('RUN mkdir -p ') and '/tmp/distroless/tmp' in line

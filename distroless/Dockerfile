@@ -25,8 +25,6 @@ FROM scratch AS final
 COPY --from=builder /tmp/distroless /
 COPY licenses/ /usr/share/licenses/dockerfiles/
 
-ENTRYPOINT ["/"]
-
 LABEL org.opencontainers.image.authors="zekihan@noqer.com" \
     org.opencontainers.image.url="https://noqer.com/" \
     org.opencontainers.image.documentation="https://docs.noqer.com/" \
