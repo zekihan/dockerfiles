@@ -1,47 +1,37 @@
-"""Run only the Alpine package checks with a synthetic apk command."""
-import shlex
+"""Check package constraints and ensure failed checks stop the smoke test."""
 import subprocess
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-APK = r'''
-apk() {
-    case "$1" in
-        info)
-            if [ -n "$VERSION" ]; then
-                printf '%s-%s\n' "$3" "$VERSION"
-            fi
-            return "$INFO_STATUS" ;;
-        version)
-            test -n "$3" || return 1
-            printf '%s\n' "$COMPARISON"
-            return "$COMPARE_STATUS" ;;
-        *) exit 99 ;;
-    esac
+# Stop at the service launch so the smoke test never needs a Docker daemon.
+RUN = r'''
+docker() {
+    if [[ $1 == run && $2 == -d ]]; then
+        echo launch >&2
+        return 42
+    fi
+    printf '%s\n' "$@"
+    return "$CHECK_STATUS"
 }
+source "$0"
 '''
 
 
 class MediaSmokeTests(unittest.TestCase):
     def test_only_confirmed_package_versions_pass(self):
-        for image in ('bazarr', 'sonarr'):
-            smoke = (ROOT / image / 'smoke-test.sh').read_text()
-            args = shlex.split(smoke.replace('\\\n', ''), comments=True)
-            check = args[args.index('-ec') + 1]
-            for comparison, version, info_status, compare_status, ok in (
-                    ('=', '1.0-r0', 0, 0, True),
-                    ('>', '1.1-r0', 0, 0, True),
-                    ('<', '0.9-r0', 0, 0, False),
-                    ('', '', 0, 0, False),
-                    ('', '1.0-r0', 0, 1, False),
-                    ('', '1.0-r0', 0, 0, False),
-                    ('=', '1.0-r0', 1, 0, False)):
-                with self.subTest(image=image, comparison=comparison, version=version,
-                                  info_status=info_status, compare_status=compare_status):
+        for image, constraint in (('bazarr', 'glib>=2.88.4-r1'),
+                                  ('sonarr', 'brotli-libs>=1.2.1-r0')):
+            smoke = ROOT / image / 'smoke-test.sh'
+            check = ['run', '--rm', '--network', 'none', '--entrypoint', '/sbin/apk',
+                     'test-image', 'info', '--installed', constraint]
+            for status in (0, 1, 125):
+                with self.subTest(image=image, status=status):
                     result = subprocess.run(
-                        ['sh', '-ec', APK + check], check=False, capture_output=True, text=True,
-                        env={'VERSION': version, 'COMPARISON': comparison,
-                             'INFO_STATUS': str(info_status), 'COMPARE_STATUS': str(compare_status)})
-                    self.assertEqual(result.returncode == 0, ok, result.stderr)
+                        ['bash', '-c', RUN, str(smoke), 'test-image'],
+                        check=False, capture_output=True, text=True,
+                        env={'CHECK_STATUS': str(status)})
+                    self.assertEqual(result.stdout.splitlines(), check)
+                    self.assertEqual(result.stderr.strip(), '' if status else 'launch')
+                    self.assertEqual(result.returncode, status or 42, result.stderr)
