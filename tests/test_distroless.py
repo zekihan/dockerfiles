@@ -19,6 +19,27 @@ class DistrolessTests(unittest.TestCase):
         cmd = ['/app', '--help']
         self.assertEqual(entrypoint + cmd, cmd)
 
+    def test_copy_step_requires_every_source(self):
+        instructions = DOCKERFILE.read_text().replace('\\\n', '').splitlines()
+        copy = next(line.removeprefix('RUN ') for line in instructions if line.startswith('RUN cp -R '))
+        paths = ('usr/share/ca-certificates', 'etc/ssl/certs', 'usr/share/zoneinfo')
+        for missing in (None, *paths):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for path in paths:
+                    (root / 'tmp/distroless' / path).mkdir(parents=True)
+                    if path != missing:
+                        (root / path).mkdir(parents=True)
+                        (root / path / 'fixture').write_text('fixture')
+                result = subprocess.run(['sh', '-c', copy.replace(' /', ' ./')], cwd=root,
+                                        check=False, capture_output=True, text=True)
+                if missing:
+                    self.assertNotEqual(result.returncode, 0, result.stderr)
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    for path in paths:
+                        self.assertTrue((root / 'tmp/distroless' / path / 'fixture').is_file())
+
     def test_tmp_is_writable_with_sticky_bit(self):
         instructions = DOCKERFILE.read_text().replace('\\\n', '').splitlines()
         setup = next(
