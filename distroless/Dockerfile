@@ -13,9 +13,9 @@ RUN apk --no-cache --update --repository https://dl-cdn.alpinelinux.org/alpine/e
     ca-certificates \
     tzdata
 
-RUN cp -R /usr/share/ca-certificates/* /tmp/distroless/usr/share/ca-certificates; \
-    cp -R /etc/ssl/certs/* /tmp/distroless/etc/ssl/certs; \
-    cp -R /usr/share/zoneinfo/* /tmp/distroless/usr/share/zoneinfo
+RUN cp -R /usr/share/ca-certificates/* /tmp/distroless/usr/share/ca-certificates \
+    && cp -R /etc/ssl/certs/* /tmp/distroless/etc/ssl/certs \
+    && cp -R /usr/share/zoneinfo/* /tmp/distroless/usr/share/zoneinfo
 
 RUN mkdir -p /tmp/distroless/usr/share/licenses/dockerfiles \
     && apk info -v ca-certificates tzdata > /tmp/distroless/usr/share/licenses/dockerfiles/alpine-packages.txt
@@ -24,8 +24,6 @@ FROM scratch AS final
 
 COPY --from=builder /tmp/distroless /
 COPY licenses/ /usr/share/licenses/dockerfiles/
-
-ENTRYPOINT ["/"]
 
 LABEL org.opencontainers.image.authors="zekihan@noqer.com" \
     org.opencontainers.image.url="https://noqer.com/" \

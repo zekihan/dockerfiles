@@ -76,11 +76,18 @@ func counters(metrics string) (map[string]float64, error) {
 		if match == nil {
 			continue
 		}
-		i := strings.LastIndex(line, " ")
-		if i < 0 {
+		end := strings.LastIndexByte(line, '}')
+		fields := strings.Fields(line[end+1:])
+		if end < 0 || len(fields) < 1 || len(fields) > 2 {
 			return nil, fmt.Errorf("malformed metric line %q", line)
 		}
-		value, err := strconv.ParseFloat(strings.TrimSpace(line[i+1:]), 64)
+		// Prometheus text samples may end with a millisecond timestamp.
+		if len(fields) == 2 {
+			if _, err := strconv.ParseInt(fields[1], 10, 64); err != nil {
+				return nil, err
+			}
+		}
+		value, err := strconv.ParseFloat(fields[0], 64)
 		if err != nil {
 			return nil, err
 		}
@@ -109,6 +116,10 @@ func loadSources(path string) ([]Source, error) {
 	if err != nil {
 		return nil, err
 	}
+	return parseSources(path, data)
+}
+
+func parseSources(path string, data []byte) ([]Source, error) {
 	var sources []Source
 	for n, line := range splitLines(string(data)) {
 		if strings.TrimSpace(line) == "" {

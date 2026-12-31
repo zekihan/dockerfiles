@@ -1,9 +1,9 @@
 package main
 
 import (
+	"net/http"
 	"os"
 	"os/exec"
-	"os/signal"
 	"path/filepath"
 	"reflect"
 	"strconv"
@@ -120,6 +120,17 @@ type harness struct {
 	trace string
 	s     *supervisor
 	code  chan int
+	polls chan string
+}
+
+type fixtureTransport chan string
+
+func (f fixtureTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	select {
+	case f <- r.URL.Path:
+	default:
+	}
+	return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
 }
 
 func newHarness(t *testing.T, lapi bool, args ...string) *harness {
@@ -136,22 +147,22 @@ func newHarness(t *testing.T, lapi bool, args ...string) *harness {
 		}
 	}
 	sources := filepath.Join(dir, "health-sources.jsonl")
-	if err := os.WriteFile(sources, []byte(`{"url":"http://127.0.0.1:1/","query":"*","labels":{"type":"traefik"}}`+"\n"), 0o600); err != nil {
+	if err := os.WriteFile(sources, []byte(`{"url":"http://fixture.invalid/","query":"*","labels":{"type":"traefik"}}`+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	polls := make(fixtureTransport, 2)
 	cfg := runConfig{
 		lapi: lapi, args: args,
 		crowdsec: filepath.Join(dir, "crowdsec"), cscli: filepath.Join(dir, "cscli"),
 		whitelists: filepath.Join(dir, "apply-whitelists.sh"), sources: sources,
-		healthAddr: "127.0.0.1:0", stall: 120, check: 15,
+		healthAddr: "127.0.0.1:0", transport: polls, stall: 120, check: 1,
 		interval: time.Hour, jitter: 0,
 	}
 	s, err := newSupervisor(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { signal.Stop(s.signals) })
-	h := &harness{t: t, trace: trace, s: s, code: make(chan int, 1)}
+	h := &harness{t: t, trace: trace, s: s, code: make(chan int, 1), polls: polls}
 	go func() { h.code <- s.run() }()
 	return h
 }
@@ -222,6 +233,21 @@ func TestAgentStartupRefreshAndShutdown(t *testing.T) {
 		t.Fatalf("exit %d, want the child's 3", code)
 	}
 	h.waitFor(append(failed, "term")...)
+	for _, want := range []string{"/metrics", "/select/logsql/query"} {
+		select {
+		case got := <-h.polls:
+			if got != want {
+				t.Fatalf("health poll %q, want %q", got, want)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("missing fixture health poll for %s", want)
+		}
+	}
+	select {
+	case path := <-h.polls:
+		t.Fatalf("health monitor still polling %s after supervisor exit", path)
+	case <-time.After(1100 * time.Millisecond):
+	}
 }
 
 func TestAgentStartupFailureStopsBeforeEngine(t *testing.T) {
@@ -231,6 +257,9 @@ func TestAgentStartupFailureStopsBeforeEngine(t *testing.T) {
 		t.Fatal("startup failure exited 0")
 	}
 	h.waitFor("cscli hub upgrade")
+	if _, err := h.s.devnull.Stat(); err == nil {
+		t.Error("supervisor left its output descriptor open after failed startup")
+	}
 }
 
 func TestAgentRefreshConfigTestFailureKeepsRunning(t *testing.T) {

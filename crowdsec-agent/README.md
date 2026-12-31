@@ -83,7 +83,9 @@ input:
   are dropped, and it is deep-merged with the connection (yq `*` semantics). At
   least one document is required;
 - `victorialogs-acquis.yaml` is the `---`-separated result, and
-  `health-sources.jsonl` holds one compact JSON object per document.
+  `health-sources.jsonl` holds one compact JSON object per document. Preparation
+  checks each object with the startup parser, which requires strings for
+  `query` and `labels.type` and scalar header values.
 
 For realistic inputs the output matches the yq scripts byte for byte.
 

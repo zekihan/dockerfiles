@@ -1,4 +1,4 @@
-version: 5.0.0.3190
+version: 5.0.0.3250 # renovate: depName=ghcr.io/home-operations/sonarr datasource=docker
 versioning: upstream
 arch: linux/amd64
 revision: 1

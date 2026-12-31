@@ -160,6 +160,9 @@ func TestPrepareAgentKeepsExistingConfigAndRefreshesCredentials(t *testing.T) {
 	root := agentFixture(t)
 	write(t, root, "/state/config.yaml", "edited: true\n", 0o640)
 	write(t, root, "/state/local_api_credentials.yaml", "old\n", 0o644)
+	if err := os.Remove(filepath.Join(root, "/staging/etc/crowdsec/config.yaml")); err != nil {
+		t.Fatal(err)
+	}
 	if err := prepareAgent(fsRoot(root)); err != nil {
 		t.Fatal(err)
 	}
@@ -175,6 +178,7 @@ func TestPrepareAgentFailsClosed(t *testing.T) {
 	cases := []struct {
 		name, path, data, err string
 	}{
+		{"missing staged config", "/staging/etc/crowdsec/config.yaml", "", "no such file"},
 		{"missing credentials", "/tmp_config/local_api_credentials.yaml", "", "no such file"},
 		{"empty credentials", "/tmp_config/local_api_credentials.yaml", "\n", "empty credentials"},
 		{"null password", "/tmp_config/local_api_credentials.yaml", "login: a\npassword: null\n", "missing password"},
@@ -195,6 +199,9 @@ func TestPrepareAgentFailsClosed(t *testing.T) {
 		{"empty sources", "/runtime/sources.yaml", "", "no acquisition sources"},
 		{"scalar source", "/runtime/sources.yaml", "---\nfoo\n", "must be a mapping"},
 		{"broken sources", "/runtime/sources.yaml", "a: [\n", "yaml"},
+		{"later source missing query", "/runtime/sources.yaml", sourcesYAML + "---\nlabels: {type: sshd}\n", "query must be a string"},
+		{"source missing label type", "/runtime/sources.yaml", "query: '*'\n", "labels.type must be a string"},
+		{"non-scalar header", "/connection/connection.yaml", "url: http://fixture/\nheaders: {AccountID: [0]}\n", "must be a scalar"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -202,15 +209,17 @@ func TestPrepareAgentFailsClosed(t *testing.T) {
 			root := agentFixture(t)
 			full := filepath.Join(root, tc.path)
 			if tc.err == "no such file" {
-				os.Remove(full)
+				if err := os.Remove(full); err != nil {
+					t.Fatal(err)
+				}
 			} else {
 				write(t, root, tc.path, tc.data, 0o600)
 			}
 			err := prepareAgent(fsRoot(root))
 			if err == nil || !strings.Contains(err.Error(), tc.err) {
-				t.Fatalf("err = %v, want %q", err, tc.err)
+				t.Errorf("err = %v, want %q", err, tc.err)
 			}
-			for _, out := range []string{"/state/local_api_credentials.yaml", "/tmp_config/victorialogs-acquis.yaml", "/tmp_config/health-sources.jsonl"} {
+			for _, out := range []string{"/state", "/tmp_config/acquis.d", "/tmp_config/victorialogs-acquis.yaml", "/tmp_config/health-sources.jsonl"} {
 				if _, err := os.Stat(filepath.Join(root, out)); err == nil {
 					t.Errorf("%s written despite failure", out)
 				}
@@ -221,14 +230,14 @@ func TestPrepareAgentFailsClosed(t *testing.T) {
 
 func TestMergeIsDeep(t *testing.T) {
 	root := agentFixture(t)
-	write(t, root, "/runtime/sources.yaml", "labels: {type: a}\nnested: {keep: 1, over: 1}\nlist: [1, 2]\n", 0o600)
+	write(t, root, "/runtime/sources.yaml", "query: '*'\nlabels: {type: a}\nnested: {keep: 1, over: 1}\nlist: [1, 2]\n", 0o600)
 	write(t, root, "/connection/connection.yaml", "url: https://vl/\n", 0o600)
 	withUmask(t)
 	if err := prepareAgent(fsRoot(root)); err != nil {
 		t.Fatal(err)
 	}
 	got, _ := read(t, root, "/tmp_config/health-sources.jsonl")
-	if got != `{"labels":{"type":"a"},"nested":{"keep":1,"over":1},"list":[1,2],"url":"https://vl/"}`+"\n" {
+	if got != `{"query":"*","labels":{"type":"a"},"nested":{"keep":1,"over":1},"list":[1,2],"url":"https://vl/"}`+"\n" {
 		t.Fatal(got)
 	}
 	dst := mapping(mustDoc(t, "headers: {a: 1, b: {c: 1}, l: [1]}\nkeep: x\n"))
@@ -274,9 +283,10 @@ func TestPrepareLAPI(t *testing.T) {
 
 func TestPrepareLAPIFailsClosed(t *testing.T) {
 	for _, tc := range []struct{ name, file, data string }{
-		{"local missing url", "local_api_credentials.yaml", "login: a\npassword: b\n"},
-		{"online missing password", "online_api_credentials.yaml", "url: x\nlogin: a\n"},
-		{"online missing", "online_api_credentials.yaml", ""},
+		{"missing staged config", "/staging/etc/crowdsec/config.yaml", ""},
+		{"local missing url", "/credentials/local_api_credentials.yaml", "login: a\npassword: b\n"},
+		{"online missing password", "/credentials/online_api_credentials.yaml", "url: x\nlogin: a\n"},
+		{"online missing", "/credentials/online_api_credentials.yaml", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			withUmask(t)
@@ -285,15 +295,17 @@ func TestPrepareLAPIFailsClosed(t *testing.T) {
 			write(t, root, "/credentials/local_api_credentials.yaml", credentials, 0o400)
 			write(t, root, "/credentials/online_api_credentials.yaml", credentials, 0o400)
 			if tc.data == "" {
-				os.Remove(filepath.Join(root, "/credentials", tc.file))
+				if err := os.Remove(filepath.Join(root, tc.file)); err != nil {
+					t.Fatal(err)
+				}
 			} else {
-				write(t, root, "/credentials/"+tc.file, tc.data, 0o400)
+				write(t, root, tc.file, tc.data, 0o400)
 			}
 			if err := prepareLAPI(fsRoot(root)); err == nil {
-				t.Fatal("accepted invalid credentials")
+				t.Fatal("accepted invalid input")
 			}
-			if _, err := os.Stat(filepath.Join(root, "/state/local_api_credentials.yaml")); err == nil {
-				t.Error("credentials written despite failure")
+			if _, err := os.Stat(filepath.Join(root, "/state")); err == nil {
+				t.Error("state written despite failure")
 			}
 		})
 	}

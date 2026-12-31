@@ -379,6 +379,9 @@ func seedConfig(root fsRoot) error {
 	if err != nil {
 		return err
 	}
+	if err := os.MkdirAll(filepath.Dir(target), 0o777); err != nil {
+		return err
+	}
 	return writeFile(target, data)
 }
 
@@ -406,15 +409,16 @@ func prepareAgent(root fsRoot) error {
 	if err != nil {
 		return fmt.Errorf("health-sources.jsonl: %w", err)
 	}
-	for _, dir := range []string{"/state", "/tmp_config/acquis.d"} {
-		if err := os.MkdirAll(root.path(dir), 0o777); err != nil {
-			return err
-		}
-	}
-	if err := writeFile(root.path("/state/local_api_credentials.yaml"), credentials); err != nil {
+	if _, err := parseSources("health-sources.jsonl", health); err != nil {
 		return err
 	}
 	if err := seedConfig(root); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(root.path("/tmp_config/acquis.d"), 0o777); err != nil {
+		return err
+	}
+	if err := writeFile(root.path("/state/local_api_credentials.yaml"), credentials); err != nil {
 		return err
 	}
 	if err := writeFile(root.path("/tmp_config/victorialogs-acquis.yaml"), acquis); err != nil {
@@ -433,10 +437,10 @@ func prepareLAPI(root fsRoot) error {
 		}
 		files[name] = data
 	}
-	if err := os.MkdirAll(root.path("/state/notifications"), 0o777); err != nil {
+	if err := seedConfig(root); err != nil {
 		return err
 	}
-	if err := seedConfig(root); err != nil {
+	if err := os.MkdirAll(root.path("/state/notifications"), 0o777); err != nil {
 		return err
 	}
 	for _, name := range names {

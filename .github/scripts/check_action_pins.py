@@ -44,8 +44,11 @@ def violations(text):
         for scope in [workflow, *workflow.get('jobs', {}).values()]:
             if SECRET_ACCESS.search(str(scope.get('env', {}))):
                 errors.append('publication secrets must be step scoped')
-        if any(value == 'write' for value in workflow.get('permissions', {}).values()):
+        permissions = workflow.get('permissions', {})
+        if permissions == 'write-all' or (isinstance(permissions, dict) and 'write' in permissions.values()):
             errors.append('write permissions must be job scoped')
+        elif not isinstance(permissions, dict) and permissions != 'read-all':
+            errors.append('invalid workflow permissions')
     return errors
 
 

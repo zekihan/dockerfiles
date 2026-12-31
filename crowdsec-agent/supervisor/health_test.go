@@ -83,6 +83,10 @@ func TestCounters(t *testing.T) {
 		}, "\n"), map[string]float64{"traefik": 14, "sshd": 5}, false},
 		{"no sources", "cs_parser_hits_total{} 1\n", map[string]float64{}, false},
 		{"crlf and float", "cs_victorialogssource_hits_total{acquis_type=\"a\"} 1.5e1\r\n", map[string]float64{"a": 15}, false},
+		{"timestamped sample", `cs_victorialogssource_hits_total{source="test input",acquis_type="a"} 14 1762516815000`, map[string]float64{"a": 14}, false},
+		{"tab and trailing space", "cs_victorialogssource_hits_total{acquis_type=\"a\"}\t14 \n", map[string]float64{"a": 14}, false},
+		{"bad timestamp", `cs_victorialogssource_hits_total{acquis_type="a"} 14 bad`, nil, true},
+		{"missing sample", `cs_victorialogssource_hits_total{acquis_type="a"}`, nil, true},
 		{"bad value", `cs_victorialogssource_hits_total{acquis_type="a"} x`, nil, true},
 	}
 	for _, tc := range cases {
