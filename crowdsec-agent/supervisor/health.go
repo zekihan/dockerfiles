@@ -109,6 +109,10 @@ func loadSources(path string) ([]Source, error) {
 	if err != nil {
 		return nil, err
 	}
+	return parseSources(path, data)
+}
+
+func parseSources(path string, data []byte) ([]Source, error) {
 	var sources []Source
 	for n, line := range splitLines(string(data)) {
 		if strings.TrimSpace(line) == "" {
