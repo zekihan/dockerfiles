@@ -10,6 +10,12 @@ spec.loader.exec_module(policy)
 
 
 class ActionPinTests(unittest.TestCase):
+    def test_workflow_permission_shorthands(self):
+        for permissions, expected in (('read-all', []), ('write-all', ['write permissions must be job scoped']),
+                                      ('null', ['invalid workflow permissions'])):
+            with self.subTest(permissions=permissions):
+                self.assertEqual(policy.violations(f'permissions: {permissions}\n'), expected)
+
     def test_accepts_reviewed_commit_and_local_action(self):
         for value in ("owner/action@" + "a" * 40 + " # v1.0.1", "./.github/actions/check"):
             self.assertEqual(policy.violations("      - uses: " + value), [])
