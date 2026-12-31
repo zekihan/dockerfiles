@@ -38,6 +38,27 @@ class HarnessTests(unittest.TestCase):
             self.h.k('get', 'pods')
         command = run.call_args.args[0]
         self.assertEqual(command[1:5], ['--kubeconfig', self.h.config, '--context', 'kind-' + self.h.name])
+        self.assertEqual(command[command.index('-n') + 1], 'pgo-test')
+
+    def test_operator_install_preserves_manifest_namespace(self):
+        self.args.operator_manifest.write_text(json.dumps({
+            'kind': 'List', 'items': [
+                {'kind': 'Namespace', 'metadata': {'name': 'operator'}},
+                {'kind': 'ServiceAccount', 'metadata': {'name': 'pgo', 'namespace': 'operator'}},
+            ]}))
+
+        def run(argv, *args, **kwargs):
+            if argv[0] == 'kubectl' and 'apply' in argv:
+                self.assertEqual(argv[1:5], ['--kubeconfig', self.h.config, '--context', 'kind-' + self.h.name])
+                self.assertIn(str(self.args.operator_manifest), argv)
+                self.assertNotIn('-n', argv)
+                self.assertNotIn('--namespace', argv)
+                raise RuntimeError('stop after operator installation')
+            return ''
+
+        with patch.object(pgo, 'run', side_effect=run), \
+                self.assertRaisesRegex(RuntimeError, 'stop after operator installation'):
+            self.h.execute()
 
     def test_restore_pins_backup_and_exact_image(self):
         spec = pgo.manifest('recovered', IMAGE, IMAGE, '20261027-010101F')['spec']

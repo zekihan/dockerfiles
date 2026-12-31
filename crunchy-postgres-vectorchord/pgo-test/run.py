@@ -62,9 +62,10 @@ class Harness:
         self.stage = 'preflight'
         self.evidence = {'candidate': args.image, 'stages': []}
 
-    def k(self, *args, data=None):
+    def k(self, *args, data=None, namespaced=True):
+        namespace = ['-n', 'pgo-test'] if namespaced else []
         return run(['kubectl', '--kubeconfig', self.config, '--context', 'kind-' + self.name,
-                    '--request-timeout=30s', '-n', 'pgo-test', *args], data)
+                    '--request-timeout=30s', *namespace, *args], data)
 
     def apply(self, obj):
         self.k('apply', '-f', '-', data=json.dumps(obj))
@@ -123,7 +124,7 @@ class Harness:
         run(['kind', 'create', 'cluster', '--name', self.name, '--kubeconfig', self.config,
              '--image', self.args.node_image, '--wait', '180s'], timeout=300)
         self.stage = 'operator installation'
-        self.k('apply', '--server-side', '-f', str(self.args.operator_manifest))
+        self.k('apply', '--server-side', '-f', str(self.args.operator_manifest), namespaced=False)
         self.k('wait', '--for=condition=Established',
                'crd/postgresclusters.' + PREFIX[:-1], '--timeout=120s')
         self.apply({'apiVersion': 'v1', 'kind': 'Namespace', 'metadata': {'name': 'pgo-test'}})
