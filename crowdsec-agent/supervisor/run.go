@@ -320,25 +320,32 @@ func (s *supervisor) delay() time.Duration {
 	return d
 }
 
-func (s *supervisor) serveHealth(monitor *Monitor) error {
+func (s *supervisor) serveHealth(monitor *Monitor) (*http.Server, error) {
 	listener, err := net.Listen("tcp", s.cfg.healthAddr)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	server := &http.Server{
 		Handler:           healthHandler{monitor: monitor, hub: s.hub},
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	go func() {
-		if err := server.Serve(listener); err != nil {
+		if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			logf("health server stopped: %v", err)
 			os.Exit(1)
 		}
 	}()
-	return nil
+	return server, nil
 }
 
 func (s *supervisor) run() int {
+	defer func() {
+		signal.Stop(s.signals)
+		close(s.signals)
+		_ = s.devnull.Close()
+	}()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	cfg := s.cfg
 	args := cfg.args
 	if cfg.lapi {
@@ -353,11 +360,13 @@ func (s *supervisor) run() int {
 		}
 		monitor := NewMonitor(sources, cfg.stall, cfg.check)
 		monitor.client.Transport = cfg.transport
-		if err := s.serveHealth(monitor); err != nil {
+		server, err := s.serveHealth(monitor)
+		if err != nil {
 			logf("cannot serve health on %s: %v", cfg.healthAddr, err)
 			return 1
 		}
-		go monitor.Loop(nil)
+		defer func() { _ = server.Close() }()
+		go monitor.Loop(ctx.Done())
 		if code, ok := s.startup(); !ok {
 			return code
 		}
@@ -368,10 +377,9 @@ func (s *supervisor) run() int {
 		logf("cannot start crowdsec: %v", err)
 		return 1
 	}
+	defer func() { _ = child.cmd.Process.Release() }()
 	logf("started %s (pid %d, mode %s)", cfg.crowdsec, child.pid, map[bool]string{true: "lapi", false: "agent"}[cfg.lapi])
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
 	var timer <-chan time.Time
 	schedule := func() {
 		if cfg.lapi {

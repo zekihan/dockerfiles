@@ -4,7 +4,6 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
-	"os/signal"
 	"path/filepath"
 	"reflect"
 	"strconv"
@@ -156,14 +155,13 @@ func newHarness(t *testing.T, lapi bool, args ...string) *harness {
 		lapi: lapi, args: args,
 		crowdsec: filepath.Join(dir, "crowdsec"), cscli: filepath.Join(dir, "cscli"),
 		whitelists: filepath.Join(dir, "apply-whitelists.sh"), sources: sources,
-		healthAddr: "127.0.0.1:0", transport: polls, stall: 120, check: 15,
+		healthAddr: "127.0.0.1:0", transport: polls, stall: 120, check: 1,
 		interval: time.Hour, jitter: 0,
 	}
 	s, err := newSupervisor(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { signal.Stop(s.signals) })
 	h := &harness{t: t, trace: trace, s: s, code: make(chan int, 1), polls: polls}
 	go func() { h.code <- s.run() }()
 	return h
@@ -245,6 +243,11 @@ func TestAgentStartupRefreshAndShutdown(t *testing.T) {
 			t.Fatalf("missing fixture health poll for %s", want)
 		}
 	}
+	select {
+	case path := <-h.polls:
+		t.Fatalf("health monitor still polling %s after supervisor exit", path)
+	case <-time.After(1100 * time.Millisecond):
+	}
 }
 
 func TestAgentStartupFailureStopsBeforeEngine(t *testing.T) {
@@ -254,6 +257,9 @@ func TestAgentStartupFailureStopsBeforeEngine(t *testing.T) {
 		t.Fatal("startup failure exited 0")
 	}
 	h.waitFor("cscli hub upgrade")
+	if _, err := h.s.devnull.Stat(); err == nil {
+		t.Error("supervisor left its output descriptor open after failed startup")
+	}
 }
 
 func TestAgentRefreshConfigTestFailureKeepsRunning(t *testing.T) {
