@@ -32,6 +32,7 @@ type runConfig struct {
 	whitelists string
 	sources    string
 	healthAddr string
+	transport  http.RoundTripper
 	stall      int
 	check      int
 	interval   time.Duration
@@ -351,6 +352,7 @@ func (s *supervisor) run() int {
 			return 1
 		}
 		monitor := NewMonitor(sources, cfg.stall, cfg.check)
+		monitor.client.Transport = cfg.transport
 		if err := s.serveHealth(monitor); err != nil {
 			logf("cannot serve health on %s: %v", cfg.healthAddr, err)
 			return 1
