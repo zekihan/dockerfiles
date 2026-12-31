@@ -9,6 +9,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class VersioningTests(unittest.TestCase):
+    def test_sonarr_release_and_notice_match_the_base_image(self):
+        image = ROOT / 'sonarr'
+        dockerfile = (image / 'Dockerfile').read_text()
+        base = re.search(r'(?m)^FROM ghcr\.io/home-operations/sonarr:([^@\s]+)@sha256:[0-9a-f]{64}$',
+                         dockerfile)
+        self.assertIsNotNone(base)
+        version = base.group(1)
+        with self.subTest(file='config.yaml'):
+            self.assertEqual(yaml.safe_load((image / 'config.yaml').read_text())['version'], version)
+        with self.subTest(file='NOTICE.md'):
+            self.assertIn(f'https://github.com/Sonarr/Sonarr/tree/v{version}.\n',
+                          (image / 'licenses/NOTICE.md').read_text())
+
     def test_each_image_declares_a_consistent_profile(self):
         configs = sorted(ROOT.glob('*/config.yaml'))
         self.assertTrue(configs)
